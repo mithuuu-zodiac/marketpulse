@@ -1,5 +1,5 @@
 
-"""MarketPulse AI — Obsidian Luxury Edition."""
+"""MarketPulse AI"""
 
 from datetime import datetime
 from io import BytesIO
@@ -1266,7 +1266,7 @@ st.markdown(
         font-size:0.7rem;
         letter-spacing:2px;
     ">
-        ◈ MARKETPULSE AI &nbsp; · &nbsp; OBSIDIAN EDITION
+        ◈ MARKETPULSE AI &nbsp; · &nbsp; 
         <br><br>
         FINANCIAL INTELLIGENCE FOR RESEARCH AND DISCOVERY
     </div>
