@@ -26,7 +26,7 @@ from src.benchmark import fetch_benchmark, benchmark_adjusted_returns
 
 st.set_page_config(
     page_title="MarketPulse | Financial Intelligence",
-    page_icon="◈",
+    page_icon="assets/marketpulse_icon_256.png",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -584,16 +584,15 @@ def make_chart_layout(fig, height=330):
 # ==========================================================
 
 with st.sidebar:
-    st.markdown(
-        """
-        <div style="padding:4px 0 18px 0">
-            <div class="brand">◈ MARKETPULSE</div>
-            <div class="brand-sub">FINANCIAL INTELLIGENCE</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.image(
+    "assets/marketpulse_logo.png",
+    width=260,
+)
 
+st.markdown(
+    '<div class="brand-sub">FINANCIAL INTELLIGENCE</div>',
+    unsafe_allow_html=True,
+)
     st.markdown('<div class="eyebrow">Market explorer</div>', unsafe_allow_html=True)
 
     custom = st.text_input(
