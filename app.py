@@ -354,33 +354,112 @@ def load_news(ticker, company_name):
 
 
 
+
 @st.cache_data(ttl=3600, show_spinner=False)
 def get_company_profile(ticker):
-    """Retrieve company identity dynamically with robust fallbacks."""
-    try:
-        info = yf.Ticker(ticker).get_info() or {}
+    """Dynamically retrieve global company identity and market metadata."""
 
-        return {
-            "name": info.get("longName") or info.get("shortName") or ticker,
-            "website": info.get("website") or "",
-            "exchange": info.get("fullExchangeName") or info.get("exchange") or "",
-            "currency": info.get("currency") or "",
-            "symbol": info.get("symbol") or ticker,
-            "country": info.get("country") or "",
-            "logo_url": info.get("logo_url") or "",
-        }
+    info = {}
+    fast = {}
+    search_quote = {}
+    history_meta = {}
+
+    try:
+        instrument = yf.Ticker(ticker)
+
+        # Primary: Full company information
+        try:
+            info = instrument.get_info() or {}
+        except Exception:
+            pass
+
+        # Secondary: Fast market metadata
+        try:
+            fast = dict(instrument.fast_info or {})
+        except Exception:
+            pass
+
+        # Additional fallback: Trading history metadata
+        try:
+            instrument.history(period="5d", auto_adjust=False)
+            history_meta = instrument.get_history_metadata() or {}
+        except Exception:
+            pass
 
     except Exception:
-        return {
-            "name": ticker,
-            "website": "",
-            "exchange": "",
-            "currency": "",
-            "symbol": ticker,
-            "country": "",
-            "logo_url": "",
-        }
+        pass
 
+    # Search Yahoo Finance for the exact global ticker
+    try:
+        results = yf.Search(
+            ticker,
+            max_results=10,
+            news_count=0,
+            lists_count=0,
+            include_cb=False,
+            enable_fuzzy_query=False,
+        ).quotes or []
+
+        search_quote = next(
+            (
+                item for item in results
+                if str(item.get("symbol", "")).upper()
+                == ticker.upper()
+            ),
+            {},
+        )
+
+    except Exception:
+        pass
+
+    # Return the first available non-empty value
+    def first_value(*values):
+        for value in values:
+            if value is not None and str(value).strip():
+                return str(value).strip()
+        return ""
+
+    company_name = first_value(
+        info.get("longName"),
+        info.get("shortName"),
+        search_quote.get("longname"),
+        search_quote.get("shortname"),
+        ticker,
+    )
+
+    exchange = first_value(
+        info.get("fullExchangeName"),
+        info.get("exchangeName"),
+        history_meta.get("exchangeName"),
+        search_quote.get("exchDisp"),
+        fast.get("exchange"),
+        info.get("exchange"),
+        search_quote.get("exchange"),
+    )
+
+    currency = first_value(
+        info.get("currency"),
+        info.get("financialCurrency"),
+        fast.get("currency"),
+        history_meta.get("currency"),
+        search_quote.get("currency"),
+    )
+
+    country = first_value(
+        info.get("country"),
+        history_meta.get("country"),
+        search_quote.get("country"),
+    )
+
+    return {
+        "name": company_name,
+        "website": first_value(info.get("website")),
+        "exchange": exchange,
+        "currency": currency,
+        "symbol": first_value(info.get("symbol"), ticker),
+        "country": country,
+        "logo_url": first_value(info.get("logo_url")),
+    }
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def load_company_logo(website, ticker="", logo_url="", token=""):
@@ -709,9 +788,11 @@ with logo_col:
 with identity_col:
     st.markdown(
         f"""
-        <div class="company-name">{ticker}</div>
+        <div class="company-name">{company_name}</div>
         <div class="company-meta">
-            {company_name} &nbsp; · &nbsp; {exchange or "Exchange unavailable"}
+            {ticker}
+            &nbsp; · &nbsp; {exchange or "Exchange unavailable"}
+            &nbsp; · &nbsp; {currency or "Currency unavailable"}
         </div>
         """,
         unsafe_allow_html=True,
