@@ -1,5 +1,5 @@
 
-"""MarketPulse AI"""
+"""MarketPulse"""
 
 from datetime import datetime
 from io import BytesIO
@@ -1266,7 +1266,7 @@ st.markdown(
         font-size:0.7rem;
         letter-spacing:2px;
     ">
-        ◈ MARKETPULSE AI &nbsp; · &nbsp; 
+        ◈ MARKETPULSE &nbsp; · &nbsp; 
         <br><br>
         FINANCIAL INTELLIGENCE FOR RESEARCH AND DISCOVERY
     </div>
