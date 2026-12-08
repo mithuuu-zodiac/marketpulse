@@ -26,7 +26,7 @@ from src.benchmark import fetch_benchmark, benchmark_adjusted_returns
 
 st.set_page_config(
     page_title="MarketPulse | Financial Intelligence",
-    page_icon="assets/marketpulse_icon_256.png",
+    page_icon="marketpulse_icon_256.png",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -584,16 +584,17 @@ def make_chart_layout(fig, height=330):
 # ==========================================================
 
 with st.sidebar:
-    st.image(
-    "assets/marketpulse_logo.png",
-    width=260,
-)
+    st.image("marketpulse_logo.png", width=260)
 
-st.markdown(
-    '<div class="brand-sub">FINANCIAL INTELLIGENCE</div>',
-    unsafe_allow_html=True,
-)
-    st.markdown('<div class="eyebrow">Market explorer</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="brand-sub">FINANCIAL INTELLIGENCE</div>',
+        unsafe_allow_html=True,
+    )
+
+    st.markdown(
+        '<div class="eyebrow">Market explorer</div>',
+        unsafe_allow_html=True,
+    )
 
     custom = st.text_input(
         "Company ticker",
@@ -621,7 +622,10 @@ st.markdown(
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    refresh = st.button("↻  Refresh market data", use_container_width=True)
+    refresh = st.button(
+        "↻  Refresh market data",
+        use_container_width=True,
+    )
 
     if refresh:
         load_prices.clear()
@@ -629,7 +633,6 @@ st.markdown(
         get_company_profile.clear()
         load_company_logo.clear()
         st.rerun()
-
 
     st.caption("OBSIDIAN EDITION · V1.0")
     st.caption("Educational purposes only, not investment advice.")
