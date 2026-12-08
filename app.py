@@ -3,7 +3,7 @@
 
 from datetime import datetime
 from io import BytesIO
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 import pandas as pd
 import plotly.express as px
@@ -25,7 +25,7 @@ from src.benchmark import fetch_benchmark, benchmark_adjusted_returns
 # ==========================================================
 
 st.set_page_config(
-    page_title="MarketPulse AI | Financial Intelligence",
+    page_title="MarketPulse | Financial Intelligence",
     page_icon="◈",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -383,21 +383,36 @@ def get_company_profile(ticker):
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def load_company_logo(website, ticker="", logo_url=""):
-    """Retrieve company logo with multiple favicon fallbacks."""
+def load_company_logo(website, ticker="", logo_url="", token=""):
+    """Retrieve high-resolution company logos with fallback sources."""
+
     candidates = []
 
+    # 1. Logo.dev: direct global stock ticker lookup
+    if token and ticker:
+        ticker_path = quote(ticker, safe="")
+        token_value = quote(token, safe="")
+
+        candidates.append(
+            f"https://img.logo.dev/ticker/{ticker_path}"
+            f"?token={token_value}&size=256&format=png"
+            f"&retina=true&fallback=404"
+        )
+
+    # 2. Yahoo Finance logo URL, when available
     if logo_url:
         candidates.append(logo_url)
 
+    # 3. Company website favicon fallbacks
     if website:
         domain = urlparse(
-            website if website.startswith("http") else f"https://{website}"
+            website if website.startswith("http")
+            else f"https://{website}"
         ).netloc
 
         if domain:
             candidates.extend([
-                f"https://www.google.com/s2/favicons?domain={domain}&sz=128",
+                f"https://www.google.com/s2/favicons?domain={domain}&sz=256",
                 f"https://icons.duckduckgo.com/ip3/{domain}.ico",
             ])
 
@@ -406,13 +421,13 @@ def load_company_logo(website, ticker="", logo_url=""):
             response = requests.get(
                 url,
                 headers={"User-Agent": "Mozilla/5.0"},
-                timeout=8,
+                timeout=10,
             )
 
             if (
                 response.ok
                 and response.headers.get("Content-Type", "").startswith("image/")
-                and len(response.content) >= 256
+                and len(response.content) > 500
             ):
                 return response.content
 
@@ -420,7 +435,6 @@ def load_company_logo(website, ticker="", logo_url=""):
             continue
 
     return None
-
 
 # ==========================================================
 # HELPER FUNCTIONS
@@ -565,10 +579,16 @@ company_name = profile["name"]
 currency = profile["currency"]
 exchange = profile["exchange"]
 
+try:
+    logo_token = st.secrets.get("LOGO_DEV_TOKEN", "")
+except Exception:
+    logo_token = ""
+
 logo = load_company_logo(
     profile["website"],
     ticker,
-    profile.get("logo_url", "")
+    profile.get("logo_url", ""),
+    logo_token,
 )
 
 # ==========================================================
@@ -1130,12 +1150,12 @@ if not benchmark_returns.empty:
     comparison = benchmark_returns.copy()
 
     comparison["Company Performance"] = (
-        100 * (1 + comparison["stock_return_pct"] / 100)
-    ).cumprod()
+    1 + comparison["stock_return_pct"] / 100
+).cumprod() * 100
 
     comparison["Benchmark Performance"] = (
-        100 * (1 + comparison["benchmark_return_pct"] / 100)
-    ).cumprod()
+    1 + comparison["benchmark_return_pct"] / 100
+).cumprod() * 100
 
     # Main comparison graph
     comparison_chart = go.Figure()
