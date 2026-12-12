@@ -1,10 +1,10 @@
-# MarketPulse AI
+# MarketPulse
 
-MarketPulse AI is a beginner-friendly Streamlit dashboard for educational financial-news research. It combines Google News RSS headlines, VADER sentiment scoring, and Yahoo Finance price history to explore whether **one daily aggregate of news sentiment** is associated with the following trading day's return. It is not investment advice.
+MarketPulse is a friendly Streamlit dashboard for educational financial-news research. It combines Google News RSS headlines, VADER sentiment scoring, and Yahoo Finance price history to explore whether **one daily aggregate of news sentiment** is associated with the following trading day's return. It is not investment advice.
 
 ## Historical Intelligence
 
-The Obsidian Edition accepts any Yahoo Finance ticker and supports 1 month through 5 years of daily OHLCV research. Prices and genuinely retrieved RSS articles are stored in local SQLite (`data/marketpulse.sqlite3`) for fast incremental use. Five-year RSS queries are split into cautious quarterly windows and are **not** guaranteed to be complete historical news coverage; the dashboard makes this limitation explicit.
+It accepts any Yahoo Finance ticker and supports 1 month through 5 years of daily OHLCV research. Prices and genuinely retrieved RSS articles are stored in local SQLite (`data/marketpulse.sqlite3`) for fast incremental use. Five-year RSS queries are split into cautious quarterly windows and are **not** guaranteed to be complete historical news coverage; the dashboard makes this limitation explicit.
 
 ## Research methodology
 
@@ -70,13 +70,13 @@ pytest -q
 
 ## Publish on GitHub
 
-1. Create an empty GitHub repository named `marketpulse-ai` (do not initialize it with a README).
+1. Create an empty GitHub repository named `Marketpulse` (do not initialize it with a README).
 2. In PowerShell inside this project, run:
 
    ```powershell
    git init
    git add .
-   git commit -m "Build MarketPulse AI dashboard"
+   git commit -m "Build MarketPulse dashboard"
    git branch -M main
    git remote add origin https://github.com/YOUR-USERNAME/marketpulse-ai.git
    git push -u origin main
@@ -88,13 +88,7 @@ pytest -q
 
 1. Visit [share.streamlit.io](https://share.streamlit.io/), sign in with GitHub, and choose **New app**.
 2. Select this repository, branch `main`, and `app.py`.
-3. In **Advanced settings → Secrets**, add:
-
-   ```toml
-   ALPHA_VANTAGE_API_KEY = "your_key_here"
-   ```
-
-4. Deploy. The Community Cloud secret is not stored in GitHub.
+3. Deploy. The Community Cloud secret is not stored in GitHub.
 
 ## Data and research limitations
 
